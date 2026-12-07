@@ -1,0 +1,2 @@
+import { Link } from 'react-router-dom'
+export default function NotFoundPage(){return <main className="flex min-h-screen flex-col items-center justify-center bg-[#080808] px-6 text-center text-white"><p className="text-xs font-black tracking-[.3em] text-[#ed1c24]">ERROR / 404</p><h1 className="mt-4 font-display text-8xl font-black">LOST?</h1><p className="mt-4 text-sm text-white/45">The page you are looking for could not be found.</p><Link to="/" className="btn-light mt-7">BACK HOME</Link></main>}

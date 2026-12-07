@@ -1,0 +1,19 @@
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import SiteHeader from '../components/SiteHeader'
+import { useStore } from '../context/StoreContext'
+
+function AuthShell({ eyebrow, title, children }) { return <div className="min-h-screen bg-[#080808] text-white"><SiteHeader/><div className="auth-page mx-auto flex max-w-[1180px] items-center justify-center px-6 pb-20 pt-36"><div className="auth-card"><p className="text-[10px] font-black tracking-[.3em] text-[#ed1c24]">{eyebrow}</p><h1 className="mt-3 font-display text-5xl font-black uppercase">{title}<span className="text-[#ed1c24]">.</span></h1>{children}</div></div></div> }
+export function LoginPage() {
+  const { login } = useStore(); const navigate = useNavigate(); const location = useLocation()
+  const [email,setEmail] = useState(''); const [password,setPassword] = useState(''); const [error,setError] = useState(''); const [busy,setBusy] = useState(false)
+  async function submit(e) { e.preventDefault(); setError(''); setBusy(true); try { const account = await login(email,password); navigate(location.state?.from || (account.role === 'admin' ? '/admin' : '/orders')) } catch(err) { setError(err.message) } finally { setBusy(false) } }
+  return <AuthShell eyebrow="WELCOME BACK" title="Sign in"><form className="mt-8 space-y-5" onSubmit={submit}><label className="form-field"><span>EMAIL ADDRESS</span><div><Mail size={16}/><input type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com"/></div></label><label className="form-field"><span>PASSWORD</span><div><LockKeyhole size={16}/><input type="password" required value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Enter your password"/></div></label>{error && <p className="form-error">{error}</p>}<button disabled={busy} className="btn-light w-full">{busy ? 'SIGNING IN…' : 'SIGN IN'}</button></form><p className="mt-7 text-center text-xs text-white/45">New to the store? <Link to="/register" className="font-bold text-white hover:text-[#ed1c24]">Create account</Link></p></AuthShell>
+}
+export function RegisterPage() {
+  const { register } = useStore(); const navigate = useNavigate()
+  const [name,setName] = useState(''); const [email,setEmail] = useState(''); const [password,setPassword] = useState(''); const [error,setError] = useState(''); const [busy,setBusy] = useState(false)
+  async function submit(e) { e.preventDefault(); setError(''); setBusy(true); try { await register(name,email,password); navigate('/orders') } catch(err) { setError(err.message) } finally { setBusy(false) } }
+  return <AuthShell eyebrow="JOIN NOVA MARKET" title="Create account"><form className="mt-8 space-y-5" onSubmit={submit}><label className="form-field"><span>FULL NAME</span><div><UserRound size={16}/><input required value={name} onChange={(e)=>setName(e.target.value)} placeholder="Your name"/></div></label><label className="form-field"><span>EMAIL ADDRESS</span><div><Mail size={16}/><input type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com"/></div></label><label className="form-field"><span>PASSWORD</span><div><LockKeyhole size={16}/><input type="password" minLength={8} required value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="At least 8 characters"/></div></label>{error && <p className="form-error">{error}</p>}<button disabled={busy} className="btn-light w-full">{busy ? 'CREATING…' : 'CREATE ACCOUNT'}</button></form><p className="mt-7 text-center text-xs text-white/45">Already have an account? <Link to="/login" className="font-bold text-white hover:text-[#ed1c24]">Sign in</Link></p></AuthShell>
+}
